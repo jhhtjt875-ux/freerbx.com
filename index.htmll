@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAJA GAMES PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:linear-gradient(140deg,#050914,#10264b);
+ color:white;font-family:Arial;
+ min-height:100vh
+}
+.container{max-width:430px;margin:auto}
+.card{
+ background:#14233c;
+ border:1px solid #31517c;
+ border-radius:20px;
+ padding:22px;margin-bottom:20px;
+ box-shadow:0 10px 35px #0006
+}
+h1,h2{text-align:center}
+h1{color:#43b5ff}
+input,button{
+ width:100%;padding:14px;
+ margin:9px 0;border:0;
+ border-radius:10px;font-size:15px
+}
+input{background:#09162a;color:white;border:1px solid #345477}
+button{
+ background:linear-gradient(90deg,#1478ed,#25c1e5);
+ color:white;font-weight:bold
+}
+.admin{margin-top:55px}
+.user{
+ background:#203653;
+ padding:14px;border-radius:12px;
+ margin:12px 0;overflow-wrap:anywhere
+}
+.small{color:#a9bdd7;font-size:13px}
+.danger{background:#b92e48}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="card">
+<h1>🎮 RAJA GAMES PRO</h1>
+<p class="small" style="text-align:center">
+منصة الحسابات التجريبية
+</p>
+<h2>👤 إنشاء حساب تجريبي</h2>
+
+<input id="username" placeholder="اسم المستخدم الوهمي">
+<input id="password" placeholder="كلمة المرور الوهمية" type="password">
+
+<button onclick="register()">إنشاء الحساب</button>
+<p id="message" class="small"></p>
+</div>
+
+<div class="card admin">
+<h2>🔐 ADMIN PANEL</h2>
+<input id="adminPassword" type="password"
+placeholder="كلمة سر الأدمن">
+
+<button onclick="loginAdmin()">دخول الأدمن</button>
+
+<div id="dashboard" hidden>
+<hr>
+<h2>📋 الحسابات التجريبية</h2>
+<p id="count" class="small"></p>
+<div id="accounts"></div>
+<button class="danger" onclick="clearAll()">
+حذف جميع الحسابات
+</button>
+</div>
+</div>
+
+</div>
+
+<script>
+const ADMIN_CODE="RAJA2026";
+
+function getAccounts(){
+try{
+return JSON.parse(localStorage.getItem("rajaPro")||"[]");
+}catch(e){return []}
+}
+
+function register(){
+const name=document.getElementById("username").value.trim();
+const pass=document.getElementById("password").value;
+const msg=document.getElementById("message");
+
+if(name.length<3 || pass.length<4){
+msg.textContent="استعمل اسما من 3 أحرف وكلمة مرور تجريبية من 4 أحرف على الأقل.";
+return;
+}
+
+let accounts=getAccounts();
+
+if(accounts.some(a=>a.name.toLowerCase()===name.toLowerCase())){
+msg.textContent="اسم المستخدم مستعمل من قبل.";
+return;
+}
+
+accounts.push({name:name,pass:pass});
+localStorage.setItem("rajaPro",JSON.stringify(accounts));
+
+msg.textContent="تم إنشاء الحساب التجريبي بنجاح!";
+document.getElementById("username").value="";
+document.getElementById("password").value="";
+
+if(!document.getElementById("dashboard").hidden){
+showAccounts();
+}
+}
+
+function loginAdmin(){
+if(document.getElementById("adminPassword").value!==ADMIN_CODE){
+alert("كلمة سر الأدمن خاطئة!");
+return;
+}
+document.getElementById("dashboard").hidden=false;
+showAccounts();
+}
+
+function showAccounts(){
+const accounts=getAccounts();
+const box=document.getElementById("accounts");
+box.innerHTML="";
+document.getElementById("count").textContent=
+"عدد الحسابات: "+accounts.length;
+
+accounts.forEach((a,i)=>{
+const div=document.createElement("div");
+div.className="user";
+
+const name=document.createElement("p");
+name.textContent="اسم المستخدم التجريبي: "+a.name;
+
+const pass=document.createElement("p");
+pass.textContent="كلمة المرور التجريبية: "+a.pass;
+
+div.append(name,pass);
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="حذف";
+del.onclick=()=>{
+let list=getAccounts();
+list.splice(i,1);
+localStorage.setItem("rajaPro",JSON.stringify(list));
+showAccounts();
+};
+
+div.appendChild(del);
+box.appendChild(div);
+});
+}
+
+function clearAll(){
+if(confirm("واش متأكد من حذف جميع الحسابات؟")){
+localStorage.removeItem("rajaPro");
+showAccounts();
+}
+}
+</script>
+</body>
+</html>
