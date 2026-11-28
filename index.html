@@ -210,3 +210,42 @@ function register(){
     }
 }
 </script>
+<script>
+function register(){
+    const name = document.getElementById("username").value.trim();
+    const msg = document.getElementById("message");
+    const output = document.getElementById("generated");
+
+    if(name.length < 3){
+        msg.textContent = "اسم المستخدم خاصو 3 حروف على الأقل.";
+        return;
+    }
+
+    // معرّف تجريبي بدل كلمة السر
+    const demoId = "RAJA-" + Math.random()
+        .toString(36)
+        .slice(2, 10)
+        .toUpperCase();
+
+    const data = {
+        name: name,
+        demoId: demoId,
+        date: new Date().toLocaleString()
+    };
+
+    // تخزين محلي للتجربة
+    let users = JSON.parse(localStorage.getItem("rajaDemo") || "[]");
+    users.push(data);
+    localStorage.setItem("rajaDemo", JSON.stringify(users));
+
+    msg.textContent = "تم إنشاء الحساب التجريبي!";
+    output.textContent = "المعرّف التجريبي: " + demoId;
+
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+
+    if(!document.getElementById("dashboard").hidden){
+        showUsers();
+    }
+}
+</script>
