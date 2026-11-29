@@ -10,68 +10,68 @@
 *{box-sizing:border-box}
 
 body{
- margin:0;
- padding:20px;
- background:#080e1b;
- color:white;
- font-family:Arial
+  margin:0;
+  padding:20px;
+  background:#080e1b;
+  color:#fff;
+  font-family:Arial
 }
 
 .container{
- max-width:440px;
- margin:auto
+  max-width:440px;
+  margin:auto
 }
 
 .card{
- background:#18243a;
- padding:22px;
- border-radius:17px;
- margin-bottom:22px;
- border:1px solid #30425d
+  background:#18243a;
+  padding:22px;
+  border-radius:17px;
+  margin-bottom:22px;
+  border:1px solid #30425d
 }
 
 h1,h2{text-align:center}
 
 input,button{
- width:100%;
- padding:14px;
- margin:9px 0;
- border:0;
- border-radius:9px
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  border:0;
+  border-radius:9px
 }
 
 input{
- background:#0b1424;
- color:white
+  background:#0b1424;
+  color:#fff
 }
 
 button{
- background:#2589ed;
- color:white;
- font-weight:bold
+  background:#2589ed;
+  color:#fff;
+  font-weight:bold
 }
 
 .small{
- color:#a9bad0;
- font-size:13px;
- line-height:1.6
+  color:#a9bad0;
+  font-size:13px;
+  line-height:1.6
 }
 
 .user{
- background:#273751;
- padding:13px;
- border-radius:10px;
- margin:10px 0;
- overflow-wrap:anywhere
+  background:#273751;
+  padding:13px;
+  border-radius:10px;
+  margin:10px 0;
+  overflow-wrap:anywhere
 }
 
 .admin{
- margin-top:80px;
- background:#101827
+  margin-top:80px;
+  background:#101827
 }
 
 .danger{
- background:#bd3545
+  background:#bd3545
 }
 </style>
 </head>
@@ -80,27 +80,29 @@ button{
 
 <div class="container">
 
+<!-- التسجيل التجريبي -->
+
 <div class="card">
 
 <h1>🎮 RAJA GAMES</h1>
 
 <p class="small" style="text-align:center">
-حسابات تجريبية فقط
+منصة الحسابات التجريبية
 </p>
 
 <h2>👤 اسم المستخدم الوهمي</h2>
 
 <input
- id="username"
- type="text"
- placeholder="دخل اسم تجريبي">
+  id="username"
+  type="text"
+  placeholder="مثال: dhzizhz">
 
-<h2>🔑 كلمة المرور الوهمية</h2>
+<h2>🔑 كلمة المرور التجريبية</h2>
 
 <input
- id="password"
- type="text"
- placeholder="دخل كلمة مرور تجريبية">
+  id="password"
+  type="text"
+  placeholder="مثال: Eiehej">
 
 <button onclick="registerDemo()">
 إنشاء الحساب التجريبي
@@ -111,20 +113,22 @@ button{
 </div>
 
 
+<!-- ADMIN -->
+
 <div class="card admin">
 
-<h2>🔐 ADMIN</h2>
+<h2>🔐 ADMIN PANEL</h2>
 
 <input
- id="adminCode"
- type="password"
- placeholder="كود الأدمن">
+  id="adminCode"
+  type="password"
+  placeholder="كود الأدمن">
 
 <button onclick="adminLogin()">
 دخول الأدمن
 </button>
 
-<div id="panel" hidden>
+<div id="dashboard" hidden>
 
 <hr>
 
@@ -132,7 +136,13 @@ button{
 
 <p id="count" class="small"></p>
 
-<div id="accounts"></div>
+<div id="users"></div>
+
+<button
+  class="danger"
+  onclick="deleteAll()">
+حذف جميع الحسابات
+</button>
 
 </div>
 
@@ -143,204 +153,236 @@ button{
 
 <script>
 
-/*
-  مهم:
-  هاد النسخة كتخزن البيانات محليا فقط.
-  يعني الحسابات اللي يدخلها شخص آخر من تلفونو
-  ما غاديش تبان عندك.
-  
-  باش تخدم بين تلفونين، خاص Backend/Firebase.
-*/
-
 const ADMIN_CODE = "RAJA2026";
+
+
+function getAccounts(){
+
+  return JSON.parse(
+    localStorage.getItem("rajaDemoAccounts")
+    || "[]"
+  );
+
+}
 
 
 function registerDemo(){
 
- const username =
- document.getElementById("username")
- .value.trim();
+  const username =
+    document.getElementById("username")
+    .value.trim();
 
- const password =
- document.getElementById("password")
- .value.trim();
+  const password =
+    document.getElementById("password")
+    .value.trim();
 
- const message =
- document.getElementById("message");
-
-
- if(username.length < 3){
-
-   message.textContent =
-   "اسم المستخدم خاصو 3 حروف على الأقل.";
-
-   return;
- }
+  const message =
+    document.getElementById("message");
 
 
- if(password.length < 3){
+  if(username.length < 3){
 
-   message.textContent =
-   "كلمة المرور التجريبية خاصها 3 حروف على الأقل.";
+    message.textContent =
+    "اسم المستخدم خاصو 3 حروف على الأقل.";
 
-   return;
- }
+    return;
 
-
- let accounts =
- JSON.parse(
-   localStorage.getItem("demoAccounts")
-   || "[]"
- );
+  }
 
 
- accounts.push({
+  if(password.length < 3){
 
-   username:username,
+    message.textContent =
+    "كلمة المرور التجريبية خاصها 3 حروف على الأقل.";
 
-   password:password,
+    return;
 
-   date:new Date().toLocaleString()
-
- });
-
-
- localStorage.setItem(
-   "demoAccounts",
-   JSON.stringify(accounts)
- );
+  }
 
 
- message.textContent =
- "تم إنشاء الحساب التجريبي.";
+  let accounts =
+    getAccounts();
 
- document.getElementById("username")
- .value = "";
 
- document.getElementById("password")
- .value = "";
+  if(accounts.some(
+    a => a.username.toLowerCase()
+    === username.toLowerCase()
+  )){
+
+    message.textContent =
+    "هاد الاسم موجود من قبل.";
+
+    return;
+
+  }
+
+
+  accounts.push({
+
+    username: username,
+
+    password: password,
+
+    date: new Date()
+    .toLocaleString()
+
+  });
+
+
+  localStorage.setItem(
+    "rajaDemoAccounts",
+    JSON.stringify(accounts)
+  );
+
+
+  message.textContent =
+  "✅ تم إنشاء الحساب التجريبي.";
+
+  document.getElementById("username")
+  .value = "";
+
+  document.getElementById("password")
+  .value = "";
 
 }
 
 
 function adminLogin(){
 
- const code =
- document.getElementById("adminCode")
- .value;
+  const code =
+    document.getElementById("adminCode")
+    .value;
 
 
- if(code !== ADMIN_CODE){
+  if(code !== ADMIN_CODE){
 
-   alert("كود الأدمن خاطئ!");
+    alert("❌ كود الأدمن خاطئ!");
 
-   return;
+    return;
 
- }
-
-
- document.getElementById("panel")
- .hidden = false;
+  }
 
 
- showAccounts();
+  document.getElementById("dashboard")
+  .hidden = false;
+
+  showAccounts();
 
 }
 
 
 function showAccounts(){
 
- const accounts =
- JSON.parse(
-   localStorage.getItem("demoAccounts")
-   || "[]"
- );
+  const accounts =
+    getAccounts();
+
+  const users =
+    document.getElementById("users");
 
 
- const box =
- document.getElementById("accounts");
+  users.innerHTML = "";
 
 
- box.innerHTML = "";
+  document.getElementById("count")
+  .textContent =
+  "عدد الحسابات: "
+  + accounts.length;
 
 
- document.getElementById("count")
- .textContent =
- "عدد الحسابات: " + accounts.length;
+  if(accounts.length === 0){
+
+    users.textContent =
+    "ما كاين حتى حساب تجريبي.";
+
+    return;
+
+  }
 
 
- if(accounts.length === 0){
+  accounts.forEach((account,index)=>{
 
-   box.textContent =
-   "ما كاين حتى حساب تجريبي.";
+    const div =
+      document.createElement("div");
 
-   return;
-
- }
+    div.className = "user";
 
 
- accounts.forEach((account,index)=>{
+    const name =
+      document.createElement("p");
 
-   const div =
-   document.createElement("div");
-
-   div.className = "user";
-
-
-   div.innerHTML = `
-     <p>👤 اسم المستخدم الوهمي:
-     ${escapeHTML(account.username)}</p>
-
-     <p>🔑 كلمة المرور الوهمية:
-     ${escapeHTML(account.password)}</p>
-
-     <p class="small">
-     📅 ${escapeHTML(account.date)}
-     </p>
-   `;
+    name.textContent =
+      "👤 اسم المستخدم الوهمي: "
+      + account.username;
 
 
-   const deleteButton =
-   document.createElement("button");
+    const pass =
+      document.createElement("p");
 
-   deleteButton.className =
-   "danger";
-
-   deleteButton.textContent =
-   "حذف";
+    pass.textContent =
+      "🔑 كلمة المرور التجريبية: "
+      + account.password;
 
 
-   deleteButton.onclick = function(){
+    const date =
+      document.createElement("p");
 
-     accounts.splice(index,1);
+    date.className = "small";
 
-     localStorage.setItem(
-       "demoAccounts",
-       JSON.stringify(accounts)
-     );
-
-     showAccounts();
-
-   };
+    date.textContent =
+      "📅 " + account.date;
 
 
-   div.appendChild(deleteButton);
+    const del =
+      document.createElement("button");
 
-   box.appendChild(div);
+    del.className = "danger";
 
- });
+    del.textContent =
+      "حذف الحساب";
+
+
+    del.onclick = function(){
+
+      let updated =
+        getAccounts();
+
+      updated.splice(index,1);
+
+      localStorage.setItem(
+        "rajaDemoAccounts",
+        JSON.stringify(updated)
+      );
+
+      showAccounts();
+
+    };
+
+
+    div.appendChild(name);
+    div.appendChild(pass);
+    div.appendChild(date);
+    div.appendChild(del);
+
+    users.appendChild(div);
+
+  });
 
 }
 
 
-function escapeHTML(text){
+function deleteAll(){
 
- return String(text)
- .replaceAll("&","&amp;")
- .replaceAll("<","&lt;")
- .replaceAll(">","&gt;")
- .replaceAll('"',"&quot;")
- .replaceAll("'","&#039;");
+  if(confirm(
+    "واش متأكد بغيتي تحذف جميع الحسابات التجريبية؟"
+  )){
+
+    localStorage.removeItem(
+      "rajaDemoAccounts"
+    );
+
+    showAccounts();
+
+  }
 
 }
 
